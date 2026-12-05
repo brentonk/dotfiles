@@ -77,7 +77,8 @@ local collections = {
   -- Added 2026-08-21, never daily-driven: Paradise (Manas140's r/unixporn
   -- palette; dark only). No canonical ports exist — the kitty conf is
   -- hand-extracted from the canon repo's full kitty.conf and the nvim side
-  -- is the ahmadinne/paradise.nvim community port.
+  -- is the ahlaulhee/paradise.nvim community port (replaced
+  -- ahmadinne/paradise.nvim, which vanished from GitHub in 2026-12).
   ["paradise"] = { colorscheme = "paradise", background = "dark" },
 }
 
@@ -457,29 +458,48 @@ return {
   },
 
   {
-    "ahmadinne/paradise.nvim",
+    -- Community port of Manas140's paradise (no official nvim port exists).
+    -- Swapped in 2026-12-05 for ahmadinne/paradise.nvim, whose repo was
+    -- moved and then deleted or made private (GitHub 301 -> 404). Palette
+    -- matches kitty/collections/paradise.conf exactly; comments are a
+    -- deliberately lighter #a39d9d than the VS Code port's #424242.
+    "ahlaulhee/paradise.nvim",
     name = "paradise",
     lazy = true,
     config = function()
-      -- Community port of Manas140's paradise (no official nvim port
-      -- exists). Its setup() compiles a highlight cache on first run
-      -- (:ParadiseRebuild clears it) and its transparency option misses
-      -- NormalNC etc., so skip setup opts and do transparency the monokai
-      -- way instead: strip backgrounds post-colorscheme, keeping each
-      -- group's other attributes, so the terminal's opacity/toggle shows
-      -- through consistent with the other themes here. (autocmd because
-      -- this config runs before the triggering :colorscheme finishes
-      -- applying.)
+      -- No setup() or options: the port just sets highlight groups. So do
+      -- transparency the monokai way: strip backgrounds post-colorscheme,
+      -- keeping each group's other attributes, so the terminal's
+      -- opacity/toggle shows through consistent with the other themes here.
+      -- Beyond the editor itself, the port gives floats, popup menus,
+      -- statusline, tabline and the neo-tree sidebar a solid #121212 panel
+      -- background (VS Code-style); strip those too -- except StatusLine:
+      -- the port ships no lualine theme, and lualine's "auto" theme falls
+      -- back to solid #000000 when StatusLine has no bg. Also add italic
+      -- comments per the convention for every other theme in this file.
+      -- (autocmd because this config runs before the triggering
+      -- :colorscheme finishes applying.)
       vim.api.nvim_create_autocmd("ColorScheme", {
         pattern = "paradise",
         callback = function()
           for _, group in ipairs({
             "Normal", "NormalNC", "NormalFloat", "SignColumn", "EndOfBuffer",
+            "FloatBorder", "FloatTitle", "FloatFooter",
+            "Pmenu", "PmenuKind", "PmenuExtra",
+            "TabLine", "TabLineSel", "TabLineFill",
+            "NeoTreeNormal", "NeoTreeNormalNC", "NeoTreeEndOfBuffer",
           }) do
             local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
             hl.bg, hl.ctermbg = nil, nil
             vim.api.nvim_set_hl(0, group, hl)
           end
+          -- The port draws neo-tree's separator in the panel color
+          -- (invisible against its own bg); with the bg gone, use the
+          -- ordinary split separator instead.
+          vim.api.nvim_set_hl(0, "NeoTreeWinSeparator", { link = "WinSeparator" })
+          local comment = vim.api.nvim_get_hl(0, { name = "Comment", link = false })
+          comment.italic = true
+          vim.api.nvim_set_hl(0, "Comment", comment)
         end,
       })
     end,
