@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=bjkhome
-Comment=bjkhome dashboard (Chromium app window)
-Exec=/home/brenton/bin/bjkhome_chromium
+Comment=bjkhome dashboard (app window)
+Exec=/home/brenton/bin/bjkhome_app
 Icon=/home/brenton/.local/share/icons/bjkhome.png
 Terminal=false
 Categories=Network;
