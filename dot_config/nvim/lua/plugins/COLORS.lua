@@ -80,6 +80,18 @@ local collections = {
   -- is the ahlaulhee/paradise.nvim community port (replaced
   -- ahmadinne/paradise.nvim, which vanished from GitHub in 2026-12).
   ["paradise"] = { colorscheme = "paradise", background = "dark" },
+  -- Added 2026-12-09, never daily-driven: popular families from Dotfyle's
+  -- install rankings that were missing here. Kitty confs are official ports
+  -- (kitten-dumped, or copied from melange-nvim's term/kitty/).
+  ["github-dark"] = { colorscheme = "github_dark", background = "dark" },
+  ["github-dark-dimmed"] = { colorscheme = "github_dark_dimmed", background = "dark" },
+  ["github-light"] = { colorscheme = "github_light", background = "light" },
+  ["zenbones-dark"] = { colorscheme = "zenbones", background = "dark" },
+  ["zenbones-light"] = { colorscheme = "zenbones", background = "light" },
+  ["melange-dark"] = { colorscheme = "melange", background = "dark" },
+  ["melange-light"] = { colorscheme = "melange", background = "light" },
+  ["nightfly"] = { colorscheme = "nightfly", background = "dark" },
+  ["moonfly"] = { colorscheme = "moonfly", background = "dark" },
 }
 
 local function active_collection()
@@ -502,6 +514,85 @@ return {
           vim.api.nvim_set_hl(0, "Comment", comment)
         end,
       })
+    end,
+  },
+
+  {
+    -- github_dark / github_dark_dimmed / github_light (+ colorblind and
+    -- high-contrast variants, not wired up as collections).
+    "projekt0n/github-nvim-theme",
+    name = "github-theme",
+    lazy = true,
+    config = function()
+      require("github-theme").setup({
+        options = {
+          transparent = true,
+          styles = {
+            comments = "italic",
+          },
+        },
+      })
+    end,
+  },
+
+  {
+    -- Contrast-based (mostly lightness, little hue). Lush lets the g:zenbones
+    -- options below apply; without it zenbones falls back to compat mode.
+    -- dark/light follows vim.o.background, set by the collection bootstrap.
+    "zenbones-theme/zenbones.nvim",
+    dependencies = { "rktjmp/lush.nvim" },
+    lazy = true,
+    init = function()
+      vim.g.zenbones = {
+        transparent_background = true,
+        -- Comments-only italics convention (default also italicizes strings).
+        italic_strings = false,
+      }
+    end,
+  },
+
+  {
+    "savq/melange-nvim",
+    lazy = true,
+    config = function()
+      -- No options beyond font variants, so do transparency the monokai way:
+      -- strip backgrounds post-colorscheme, keeping each group's other
+      -- attributes. Also un-italicize strings (comments-only italics
+      -- convention). (autocmd because this config runs before the
+      -- triggering :colorscheme finishes applying.)
+      vim.api.nvim_create_autocmd("ColorScheme", {
+        pattern = "melange",
+        callback = function()
+          for _, group in ipairs({
+            "Normal", "NormalNC", "NormalFloat", "SignColumn", "EndOfBuffer",
+          }) do
+            local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
+            hl.bg, hl.ctermbg = nil, nil
+            vim.api.nvim_set_hl(0, group, hl)
+          end
+          local str = vim.api.nvim_get_hl(0, { name = "String", link = false })
+          str.italic = nil
+          vim.api.nvim_set_hl(0, "String", str)
+        end,
+      })
+    end,
+  },
+
+  {
+    "bluz71/vim-nightfly-colors",
+    name = "nightfly",
+    lazy = true,
+    init = function()
+      vim.g.nightflyTransparent = true
+    end,
+  },
+
+  {
+    "bluz71/vim-moonfly-colors",
+    name = "moonfly",
+    lazy = true,
+    init = function()
+      vim.g.moonflyTransparent = true
     end,
   },
 
