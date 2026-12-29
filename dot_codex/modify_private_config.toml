@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Manage the Codex instruction-file fallback alongside local settings."""
+
+import re
+import sys
+import tomllib
+
+key = "project_doc_fallback_filenames"
+fallback = "CLAUDE.md"
+content = sys.stdin.buffer.read().decode("utf-8")
+config = tomllib.loads(content)
+
+if key not in config:
+    newline = "\r\n" if "\r\n" in content else "\n"
+    content = f'{key} = ["{fallback}"]{newline}' + (newline + content if content else "")
+elif fallback not in config[key]:
+    expected = {**config, key: [fallback, *config[key]]}
+    assignment = rf"""^[ \t]*(?:{key}|"{key}"|'{key}')[ \t]*=[ \t]*\["""
+    for match in re.finditer(assignment, content, re.MULTILINE):
+        end = match.end()
+        separator = "" if content[end:end + 1] in " \t\r\n" else " "
+        candidate = content[:end] + f'"{fallback}",{separator}' + content[end:]
+        try:
+            if tomllib.loads(candidate) == expected:
+                content = candidate
+                break
+        except tomllib.TOMLDecodeError:
+            continue
+    else:
+        raise SystemExit(f"Could not update {key} while preserving the Codex configuration")
+
+sys.stdout.buffer.write(content.encode("utf-8"))
